@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a0b2e" />
+
+  <!-- ===== SEO ===== -->
+  <title>Happy Birthday Niranjan — 6th December | A Celebration Made With Love</title>
+  <meta name="description" content="A 3D birthday celebration website for Niranjan, born 6th December. More than a nephew — a brother. Blow the candles, explore the memories, and wish him happy birthday." />
+  <meta name="keywords" content="happy birthday Niranjan, birthday December 6, nephew birthday website, 3D birthday card, birthday countdown" />
+  <meta name="author" content="Made with love, from your brother" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://my-nephew-birthday-is-on-6th-december-but-he-is-.roseram.com/" />
+
+  <!-- ===== Open Graph / Social ===== -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Happy Birthday Niranjan — 6th December" />
+  <meta property="og:description" content="More than a nephew — a brother. A 3D birthday celebration made with love." />
+  <meta property="og:url" content="https://my-nephew-birthday-is-on-6th-december-but-he-is-.roseram.com/" />
+  <meta property="og:site_name" content="Niranjan's Birthday Celebration" />
+  <meta property="og:image" content="https://my-nephew-birthday-is-on-6th-december-but-he-is-.roseram.com/assets/og-image.svg" />
+  <meta property="og:image:alt" content="Happy Birthday Niranjan — gold lettering on a starry night sky" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Happy Birthday Niranjan — 6th December" />
+  <meta name="twitter:description" content="More than a nephew — a brother. A 3D birthday celebration made with love." />
+  <meta name="twitter:image" content="https://my-nephew-birthday-is-on-6th-december-but-he-is-.roseram.com/assets/og-image.svg" />
+
+  <!-- Structured data for rich results -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    "name": "Happy Birthday Niranjan",
+    "description": "A 3D birthday celebration website for Niranjan, born 6th December.",
+    "startDate": "2026-12-06",
+    "eventStatus": "https://schema.org/EventScheduled",
+    "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+    "location": {
+      "@type": "VirtualLocation",
+      "url": "https://my-nephew-birthday-is-on-6th-december-but-he-is-.roseram.com/"
+    },
+    "organizer": {
+      "@type": "Person",
+      "name": "Your Brother"
+    }
+  }
+  </script>
+
+  <!-- ===== Fonts ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- ===== Styles ===== -->
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+
+  <!-- Favicon (inline SVG data URI — no external file needed) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+
+  <!-- ========== SKIP LINK (a11y) ========== -->
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- ========== 3D BACKGROUND CANVAS ========== -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- ========== SCROLL PROGRESS ========== -->
+  <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress__bar" id="scrollBar"></div></div>
+
+  <!-- ========== NAV ========== -->
+  <header class="site-header" id="siteHeader">
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#hero" class="nav__brand">
+        <span class="nav__logo" aria-hidden="true">🎂</span>
+        <span class="nav__brand-text">For&nbsp;<span data-bind="name">Niranjan</span></span>
+      </a>
+      <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav__menu" id="navMenu">
+        <li><a href="#countdown" class="nav__link">Countdown</a></li>
+        <li><a href="#why" class="nav__link">Why You</a></li>
+        <li><a href="#cake" class="nav__link">Make a Wish</a></li>
+        <li><a href="#memories" class="nav__link">Memories</a></li>
+        <li><a href="#gallery" class="nav__link">Gallery</a></li>
+        <li><a href="#gift" class="nav__link">Surprise</a></li>
+        <li><a href="#wishwall" class="nav__link">Wish Wall</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content">
+
+    <!-- ========== HERO ========== -->
+    <section class="hero" id="hero" aria-label="Happy birthday hero">
+      <div class="hero__inner">
+        <p class="hero__eyebrow reveal">December 6 · A day the world got luckier</p>
+
+        <h1 class="hero__title">
+          <span class="hero__happy" aria-label="Happy">
+            <span class="letter" style="--i:0">H</span><span class="letter" style="--i:1">a</span><span class="letter" style="--i:2">p</span><span class="letter" style="--i:3">p</span><span class="letter" style="--i:4">y</span>
+          </span>
+          <span class="hero__bday" aria-label="Birthday">
+            <span class="letter" style="--i:5">B</span><span class="letter" style="--i:6">i</span><span class="letter" style="--i:7">r</span><span class="letter" style="--i:8">t</span><span class="letter" style="--i:9">h</span><span class="letter" style="--i:10">d</span><span class="letter" style="--i:11">a</span><span class="letter" style="--i:12">y</span>
+          </span>
+        </h1>
+
+        <div class="hero__name-wrap reveal" style="--d:.9s">
+          <span class="hero__name" data-bind="name">Niranjan</span>
+        </div>
+
+        <p class="hero__relation reveal" style="--d:1.15s" data-bind="relation">My brother in every way that matters</p>
+        <p class="hero__tagline reveal" style="--d:1.3s" data-bind="tagline"></p>
+
+        <div class="hero__cta reveal" style="--d:1.5s">
+          <a href="#cake" class="btn btn--primary">
+            <span class="btn__icon" aria-hidden="true">🎂</span> Blow the Candles
+          </a>
+          <a href="#wishwall" class="btn btn--ghost">
+            <span class="btn__icon" aria-hidden="true">✍️</span> Leave a Wish
+          </a>
+        </div>
+      </div>
+
+      <a href="#countdown" class="hero__scroll-hint" aria-label="Scroll to countdown">
+        <span class="hero__mouse"><span class="hero__wheel"></span></span>
+        <span class="hero__scroll-text">Scroll</span>
+      </a>
+
+      <!-- Floating 3D balloon cluster (CSS 3D) -->
+      <div class="balloons" aria-hidden="true">
+        <div class="balloon balloon--1"><span>🎈</span></div>
+        <div class="balloon balloon--2"><span>🎈</span></div>
+        <div class="balloon balloon--3"><span>🎈</span></div>
+        <div class="balloon balloon--4"><span>🎈</span></div>
+        <div class="balloon balloon--5"><span>🎈</span></div>
+      </div>
+    </section>
+
+    <!-- ========== COUNTDOWN ========== -->
+    <section class="section countdown" id="countdown" aria-labelledby="countdown-heading">
+      <div class="container">
+        <p class="section__eyebrow reveal">The Big Moment</p>
+        <h2 class="section__title reveal" id="countdown-heading">
+          <span id="countdownTitle">Counting down to your day</span>
+        </h2>
+        <p class="section__sub reveal" id="countdownSub">Every second that ticks is the universe getting ready to celebrate you.</p>
+
+        <div class="countdown__grid reveal" id="countdownGrid" role="timer" aria-live="polite" aria-atomic="true">
+          <div class="countdown__cell">
+            <span class="countdown__num" id="cdDays">00</span>
+            <span class="countdown__label">Days</span>
+          </div>
+          <div class="countdown__sep" aria-hidden="true">:</div>
+          <div class="countdown__cell">
+            <span class="countdown__num" id="cdHours">00</span>
+            <span class="countdown__label">Hours</span>
+          </div>
+          <div class="countdown__sep" aria-hidden="true">:</div>
+          <div class="countdown__cell">
+            <span class="countdown__num" id="cdMins">00</span>
+            <span class="countdown__label">Minutes</span>
+          </div>
+          <div class="countdown__sep" aria-hidden="true">:</div>
+          <div class="countdown__cell">
+            <span class="countdown__num" id="cdSecs">00</span>
+            <span class="countdown__label">Seconds</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== WHY YOU'RE SPECIAL ========== -->
+    <section class="section why" id="why" aria-labelledby="why-heading">
+      <div class="container">
+        <p class="section__eyebrow reveal">Three Truths</p>
+        <h2 class="section__title reveal" id="why-heading">Why You're My Favorite Human</h2>
+        <p class="section__sub reveal">Tap a card to flip it. Each one is a piece of why this world is better with you in it.</p>
+
+        <div class="why__grid" id="whyGrid">
+          <!-- Cards injected by JS from config -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== BLOW THE CANDLES ========== -->
+    <section class="section cake" id="cake" aria-labelledby="cake-heading">
+      <div class="container container--narrow">
+        <p class="section__eyebrow reveal">The Ritual</p>
+        <h2 class="section__title reveal" id="cake-heading">Close Your Eyes. Make a Wish.</h2>
+        <p class="section__sub reveal">Hit the button and blow out the candles. Whatever you wished for — it's already on its way.</p>
+
+        <div class="cake__stage reveal">
+          <div class="cake__scene" id="cakeScene" aria-hidden="true">
+            <div class="cake__plate"></div>
+            <div class="cake__tier cake__tier--bottom"></div>
+            <div class="cake__tier cake__tier--mid"></div>
+            <div class="cake__tier cake__tier--top"></div>
+            <div class="cake__frosting" aria-hidden="true"></div>
+            <div class="cake__candles" id="cakeCandles">
+              <!-- candles injected -->
+            </div>
+            <div class="cake__sparkles" id="cakeSparkles"></div>
+          </div>
+
+          <div class="cake__actions">
+            <button class="btn btn--primary btn--big" id="blowBtn">
+              <span class="btn__icon" aria-hidden="true">🌬️</span> Blow Out the Candles
+            </button>
+            <button class="btn btn--ghost" id="relightBtn" hidden>
+              <span class="btn__icon" aria-hidden="true">🔥</span> Relight Candles
+            </button>
+          </div>
+
+          <p class="cake__message" id="cakeMessage" role="status" aria-live="polite">
+            The candles are lit. Three breaths of magic coming right up.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== MEMORIES TIMELINE ========== -->
+    <section class="section memories" id="memories" aria-labelledby="memories-heading">
+      <div class="container">
+        <p class="section__eyebrow reveal">Our Story</p>
+        <h2 class="section__title reveal" id="memories-heading">The Movie of Us</h2>
+        <p class="section__sub reveal">Not every memory fits on a page — but these ones refused to stay quiet.</p>
+
+        <div class="timeline" id="timeline">
+          <!-- Timeline entries injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== GALLERY ========== -->
+    <section class="section gallery" id="gallery" aria-labelledby="gallery-heading">
+      <div class="container">
+        <p class="section__eyebrow reveal">Captured Moments</p>
+        <h2 class="section__title reveal" id="gallery-heading">Frames of Forever</h2>
+        <p class="section__sub reveal" id="gallerySub">
+          Real moments, real laughs, and memories worth keeping forever. Tap any frame to view full size.
+        </p>
+
+        <div class="gallery__grid" id="galleryGrid">
+          <!-- Photo tiles or gradient placeholders injected -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SURPRISE GIFT (ASCII PORTRAIT) ========== -->
+    <section class="section gift" id="gift" aria-labelledby="gift-heading">
+      <div class="container container--narrow">
+        <p class="section__eyebrow reveal">One More Thing</p>
+        <h2 class="section__title reveal" id="gift-heading">A Surprise Gift For You</h2>
+        <p class="section__sub reveal">Tap the gift box to unwrap something special — crafted from characters, code, and light.</p>
+
+        <div class="gift__stage reveal" id="giftStage">
+          <button type="button" class="gift-box" id="giftBoxBtn" aria-expanded="false" aria-controls="giftReveal" aria-label="Unwrap your surprise gift">
+            <span class="gift-box__glow" aria-hidden="true"></span>
+            <span class="gift-box__visual" aria-hidden="true">
+              <span class="gift-box__lid">
+                <span class="gift-box__bow"></span>
+              </span>
+              <span class="gift-box__body">
+                <span class="gift-box__ribbon-v"></span>
+                <span class="gift-box__ribbon-h"></span>
+              </span>
+            </span>
+            <span class="gift-box__cta">🎁 Tap to Unwrap Your Surprise</span>
+          </button>
+        </div>
+
+        <div class="gift__reveal" id="giftReveal" hidden>
+          <div class="gift__unwrapped-tag">🎁 Surprise Unwrapped!</div>
+
+          <div class="ascii-card" id="asciiCard">
+            <div class="ascii-card__toolbar">
+              <span class="ascii-card__hint">✨ Move your mouse across the portrait · Click for a ripple</span>
+              <div class="ascii-card__actions">
+                <button type="button" class="ascii-btn" id="asciiModeBtn" aria-pressed="false">🎨 Color Glow</button>
+                <button type="button" class="ascii-btn" id="asciiCopyBtn">📋 Copy ASCII</button>
+                <button type="button" class="ascii-btn ascii-btn--ghost" id="giftReplayBtn">🎁 Wrap Again</button>
+              </div>
+            </div>
+
+            <div class="ascii-card__canvas-wrap">
+              <canvas id="asciiCanvas" class="ascii-card__canvas" role="img" aria-label="Interactive mouse-tracking ASCII art portrait of Niranjan by the lake."></canvas>
+            </div>
+
+            <p class="ascii-card__caption">
+              Built character by character from your lakeside portrait — glide your cursor or finger to wake the golden glow.
+            </p>
+          </div>
+        </div>
+
+        <p class="visually-hidden" id="giftStatus" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ========== NIGHT SKY DRONE SHOW ========== -->
+    <section class="section droneshow" id="droneshow" aria-labelledby="droneshow-heading">
+      <div class="container">
+        <p class="section__eyebrow reveal">Bonus Gift · Night Sky</p>
+        <h2 class="section__title reveal" id="droneshow-heading">A Drone Show in Your Honor</h2>
+        <p class="section__sub reveal">6,151 glowing drones — rising from liftoff, forming a spinning 3D orb, and flying into your portrait.</p>
+
+        <div class="drone-card reveal">
+          <div class="ascii-card__toolbar">
+            <span class="ascii-card__hint" id="dronePhaseLabel" role="status" aria-live="polite">Drone Show · Space pause · R restart</span>
+            <div class="ascii-card__actions">
+              <button type="button" class="ascii-btn" id="dronePlayBtn" aria-pressed="false">⏸ Pause</button>
+              <button type="button" class="ascii-btn" id="droneRestartBtn">↻ Restart</button>
+              <button type="button" class="ascii-btn" id="droneFireworkBtn">🎆 Firework</button>
+              <button type="button" class="ascii-btn" id="droneThemeBtn" aria-pressed="false">🌟 Birthday Gold</button>
+            </div>
+          </div>
+
+          <div class="drone-card__canvas-wrap">
+            <canvas id="droneCanvas" class="drone-card__canvas" role="img" aria-label="Animated night-sky drone show forming a 3D sphere and morphing into Niranjan's stippled portrait."></canvas>
+          </div>
+
+          <p class="ascii-card__caption">
+            Space to pause · R to restart · Glide your cursor across the sky or click anywhere to launch fireworks.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== WISH WALL ========== -->
+    <section class="section wishwall" id="wishwall" aria-labelledby="wishwall-heading">
+      <div class="container">
+        <p class="section__eyebrow reveal">Your Turn</p>
+        <h2 class="section__title reveal" id="wishwall-heading">The Wish Wall</h2>
+        <p class="section__sub reveal">Leave a birthday message for <span data-bind="name">Niranjan</span>. Every wish gets pinned to the wall — and straight to his heart.</p>
+
+        <form class="wish-form reveal" id="wishForm" novalidate>
+          <div class="wish-form__row">
+            <div class="field">
+              <label for="wishName" class="field__label">Your name</label>
+              <input type="text" id="wishName" name="name" class="field__input" placeholder="e.g. A friend, Family, Secret Admirer" maxlength="40" required autocomplete="name" />
+              <span class="field__error" id="wishNameError" role="alert"></span>
+            </div>
+            <div class="field">
+              <label for="wishEmoji" class="field__label">Pick a vibe</label>
+              <div class="emoji-picker" role="radiogroup" aria-label="Choose an emoji for your wish">
+                <button type="button" class="emoji-btn is-selected" role="radio" aria-checked="true" data-emoji="🎉" tabindex="0">🎉</button>
+                <button type="button" class="emoji-btn" role="radio" aria-checked="false" data-emoji="❤️" tabindex="-1">❤️</button>
+                <button type="button" class="emoji-btn" role="radio" aria-checked="false" data-emoji="🌟" tabindex="-1">🌟</button>
+                <button type="button" class="emoji-btn" role="radio" aria-checked="false" data-emoji="😂" tabindex="-1">😂</button>
+                <button type="button" class="emoji-btn" role="radio" aria-checked="false" data-emoji="🎁" tabindex="-1">🎁</button>
+                <button type="button" class="emoji-btn" role="radio" aria-checked="false" data-emoji="🔥" tabindex="-1">🔥</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="wishText" class="field__label">Your message</label>
+            <textarea id="wishText" name="message" class="field__input field__input--area" placeholder="Write something he'll never forget…" rows="4" maxlength="280" required></textarea>
+            <div class="field__meta">
+              <span class="field__error" id="wishTextError" role="alert"></span>
+              <span class="field__count" id="wishCount" aria-live="polite">0 / 280</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--big" id="wishSubmit">
+            <span class="btn__icon" aria-hidden="true">📌</span> Pin My Wish
+          </button>
+        </form>
+
+        <div class="wishwall__status" id="wishWallStatus" role="status" aria-live="polite"></div>
+        <div class="wishwall__grid" id="wishWallGrid">
+          <!-- Wishes pinned here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== FINAL MESSAGE ========== -->
+    <section class="section finale" id="finale" aria-labelledby="finale-heading">
+      <div class="container container--narrow">
+        <div class="finale__card reveal">
+          <span class="finale__emoji" aria-hidden="true">💝</span>
+          <h2 class="finale__title" id="finale-heading">This Isn't a Birthday Message.</h2>
+          <p class="finale__body">
+            It's a promise. That no matter how far life pulls us, how loud the world gets, or how many candles end up on the cake —
+            you will always have me in your corner. You're not just my nephew. You're my brother. And I love you more than
+            this whole wide world knows how to hold.
+          </p>
+          <p class="finale__sign">— Your brother, forever &amp; always</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <p class="footer__made">Made with 🎂 &amp; unreasonable amounts of love</p>
+      <p class="footer__meta">
+        For <span data-bind="name">Niranjan</span> · Born <span id="footerDate">6 December</span> ·
+        <span id="footerAge"></span>
+      </p>
+      <p class="footer__note">This site is a private gift. No ads. No tracking. Just love.</p>
+    </div>
+  </footer>
+
+  <!-- ========== GALLERY LIGHTBOX ========== -->
+  <div class="lightbox" id="galleryLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption" hidden>
+    <div class="lightbox__backdrop" data-lightbox-close></div>
+    <div class="lightbox__dialog">
+      <header class="lightbox__header">
+        <span class="lightbox__count" id="lightboxCount">1 / 1</span>
+        <button type="button" class="lightbox__close" id="lightboxClose" aria-label="Close memory viewer">✕</button>
+      </header>
+      <div class="lightbox__stage" id="lightboxStage"></div>
+      <footer class="lightbox__footer">
+        <p class="lightbox__caption" id="lightboxCaption"></p>
+        <div class="lightbox__nav">
+          <button type="button" class="lightbox__btn" id="lightboxPrev" aria-label="Previous memory">← Prev</button>
+          <button type="button" class="lightbox__btn" id="lightboxNext" aria-label="Next memory">Next →</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ========== CHATBOT WIDGET ========== -->
+  <div class="chatbot" id="chatbot">
+    <button class="chatbot__fab" id="chatFab" aria-expanded="false" aria-controls="chatPanel" aria-label="Open chat with Bittu, the birthday buddy">
+      <span class="chatbot__fab-avatar" aria-hidden="true">
+        <svg viewBox="0 0 64 64" class="bot-face" role="img">
+          <circle cx="32" cy="32" r="30" fill="#ff8c42"/>
+          <circle cx="32" cy="34" r="24" fill="#fff8e7"/>
+          <circle cx="23" cy="30" r="4" fill="#1a0b2e" class="bot-eye"/>
+          <circle cx="41" cy="30" r="4" fill="#1a0b2e" class="bot-eye"/>
+          <path d="M22 42 Q32 50 42 42" stroke="#ff6b9d" stroke-width="3" fill="none" stroke-linecap="round" class="bot-mouth"/>
+          <circle cx="14" cy="34" r="3.5" fill="#ff6b9d" opacity=".7"/>
+          <circle cx="50" cy="34" r="3.5" fill="#ff6b9d" opacity=".7"/>
+          <rect x="28" y="6" width="8" height="8" rx="2" fill="#ffd700"/>
+          <line x1="32" y1="14" x2="32" y2="10" stroke="#ffd700" stroke-width="2"/>
+          <circle cx="32" cy="8" r="2.5" fill="#ff6b9d"/>
+        </svg>
+      </span>
+      <span class="chatbot__fab-badge" id="chatBadge" aria-hidden="true">1</span>
+    </button>
+
+    <div class="chatbot__panel" id="chatPanel" role="dialog" aria-label="Chat with Bittu the birthday buddy" aria-modal="false" hidden>
+      <header class="chatbot__header">
+        <div class="chatbot__header-info">
+          <span class="chatbot__avatar" aria-hidden="true">
+            <svg viewBox="0 0 64 64" class="bot-face bot-face--sm">
+              <circle cx="32" cy="32" r="30" fill="#ff8c42"/>
+              <circle cx="32" cy="34" r="24" fill="#fff8e7"/>
+              <circle cx="23" cy="30" r="4" fill="#1a0b2e" class="bot-eye"/>
+              <circle cx="41" cy="30" r="4" fill="#1a0b2e" class="bot-eye"/>
+              <path d="M22 42 Q32 50 42 42" stroke="#ff6b9d" stroke-width="3" fill="none" stroke-linecap="round" class="bot-mouth"/>
+            </svg>
+          </span>
+          <div>
+            <h3 class="chatbot__name">Bittu</h3>
+            <p class="chatbot__status"><span class="chatbot__dot"></span> Birthday buddy · online</p>
+          </div>
+        </div>
+        <button class="chatbot__close" id="chatClose" aria-label="Close chat">✕</button>
+      </header>
+
+      <div class="chatbot__messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions">
+        <!-- messages injected -->
+      </div>
+
+      <div class="chatbot__suggestions" id="chatSuggestions" aria-label="Suggested replies">
+        <!-- quick replies injected -->
+      </div>
+
+      <form class="chatbot__form" id="chatForm">
+        <label for="chatInput" class="visually-hidden">Type a message to Bittu</label>
+        <input type="text" id="chatInput" class="chatbot__input" placeholder="Say something nice…" autocomplete="off" maxlength="200" />
+        <button type="submit" class="chatbot__send" aria-label="Send message">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== CONFETTI CANVAS ========== -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ========== SCRIPTS ========== -->
+  <script src="js/config.js"></script>
+  <script src="js/confetti.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="js/three-scene.js" defer></script>
+  <script src="js/chatbot.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/ascii-art.js" defer></script>
+  <script src="js/surprise-gift.js" defer></script>
+  <script src="js/drone-portrait.js" defer></script>
+  <script src="js/drone-show.js" defer></script>
+</body>
+</html>
