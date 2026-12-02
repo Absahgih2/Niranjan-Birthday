@@ -15,6 +15,8 @@
 
   const section = $("#droneshow");
   const canvas = $("#droneCanvas");
+  const startOverlay = $("#droneStartOverlay");
+  const startBtn = $("#droneStartBtn");
   const playBtn = $("#dronePlayBtn");
   const restartBtn = $("#droneRestartBtn");
   const themeBtn = $("#droneThemeBtn");
@@ -245,21 +247,32 @@
     state.fireworks.push({ color: color, sparks: sparks });
   }
 
+  let lastPhaseText = "";
+
+  function setPhaseText(text) {
+    if (!phaseLabel || text === lastPhaseText) return;
+    lastPhaseText = text;
+    phaseLabel.textContent = text;
+  }
+
   function updatePhaseText() {
-    if (!phaseLabel) return;
+    if (!state.started) {
+      setPhaseText("Ready · Click below to start your drone show");
+      return;
+    }
     if (state.paused) {
-      phaseLabel.textContent = "Paused · Space to resume";
+      setPhaseText("Paused · Space to resume");
       return;
     }
     const t = state.elapsed;
     if (t < T_ASCENT) {
-      phaseLabel.textContent = "Phase 1 / 3 · Drones launching into the night sky";
+      setPhaseText("Phase 1 / 3 · Drones launching into the night sky");
     } else if (t < T_SPHERE) {
-      phaseLabel.textContent = "Phase 2 / 3 · Forming 3D star sphere";
+      setPhaseText("Phase 2 / 3 · Forming 3D star sphere");
     } else if (t < T_MORPH) {
-      phaseLabel.textContent = "Phase 3 / 3 · Morphing into Niranjan";
+      setPhaseText("Phase 3 / 3 · Morphing into Niranjan");
     } else {
-      phaseLabel.textContent = "Formation locked · Move cursor across sky or click for fireworks";
+      setPhaseText("Formation locked · Move cursor across sky or click for fireworks");
     }
   }
 
@@ -304,8 +317,23 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    const t = state.elapsed;
     updatePhaseText();
+
+    // Before clicking Start, render a quiet twinkling starfield behind the start button
+    if (!state.started) {
+      const nowSec = performance.now() * 0.001;
+      for (let i = 0; i < 65; i++) {
+        const sxPos = ((i * 197 + 31) % 997) / 997 * w;
+        const syPos = ((i * 313 + 73) % 991) / 991 * h;
+        const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(nowSec * 1.4 + i));
+        ctx.globalAlpha = tw;
+        ctx.drawImage(sprites[i % sprites.length], sxPos - 4, syPos - 4, 8, 8);
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
+
+    const t = state.elapsed;
     if (!state.paused) stepFireworks(dt);
 
     // Draw background sky fireworks
@@ -451,7 +479,7 @@
   }
 
   function tick(ts) {
-    if (!state.inView || state.paused || prefersReduced) {
+    if (!state.started || !state.inView || state.paused || prefersReduced) {
       state.rafId = 0;
       return;
     }
@@ -467,7 +495,7 @@
       drawFrame(0);
       return;
     }
-    if (!state.rafId && state.inView && !state.paused) {
+    if (!state.rafId && state.started && state.inView && !state.paused) {
       state.lastTs = performance.now();
       state.rafId = requestAnimationFrame(tick);
     }
@@ -481,6 +509,7 @@
   }
 
   function togglePause() {
+    if (!state.started) return;
     state.paused = !state.paused;
     if (playBtn) {
       playBtn.textContent = state.paused ? "▶ Resume" : "⏸ Pause";
@@ -491,18 +520,24 @@
       stopLoop();
       drawFrame(0);
     } else {
+      state.inView = true;
       startLoop();
     }
   }
 
-  function restartShow() {
+  function startOrRestartShow() {
+    if (startOverlay) startOverlay.hidden = true;
     state.started = true;
+    state.inView = true;
     state.paused = false;
     if (playBtn) {
+      playBtn.hidden = false;
       playBtn.textContent = "⏸ Pause";
       playBtn.setAttribute("aria-pressed", "false");
     }
+    stopLoop();
     resetParticles();
+    drawFrame(0);
     startLoop();
   }
 
@@ -530,6 +565,7 @@
   canvas.addEventListener("pointermove", (e) => updatePointer(e.clientX, e.clientY));
   canvas.addEventListener("pointerleave", () => { state.pointerActive = false; });
   canvas.addEventListener("click", (e) => {
+    if (!state.started) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     spawnFirework(
@@ -538,10 +574,16 @@
     );
   });
 
+  if (startBtn) startBtn.addEventListener("click", startOrRestartShow);
   if (playBtn) playBtn.addEventListener("click", togglePause);
-  if (restartBtn) restartBtn.addEventListener("click", restartShow);
+  if (restartBtn) restartBtn.addEventListener("click", startOrRestartShow);
   if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
-  if (fireworkBtn) fireworkBtn.addEventListener("click", () => spawnFirework());
+  if (fireworkBtn) {
+    fireworkBtn.addEventListener("click", () => {
+      if (!state.started) startOrRestartShow();
+      spawnFirework();
+    });
+  }
 
   // Keyboard shortcuts matching the reference HUD: Space = pause/resume, R = restart
   document.addEventListener("keydown", (e) => {
@@ -552,10 +594,11 @@
 
     if (e.code === "Space") {
       e.preventDefault();
-      togglePause();
+      if (!state.started) startOrRestartShow();
+      else togglePause();
     } else if (e.key.toLowerCase() === "r") {
       e.preventDefault();
-      restartShow();
+      startOrRestartShow();
     }
   });
 
@@ -569,21 +612,15 @@
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         state.inView = entry.isIntersecting;
-        if (state.inView) {
-          if (!state.started) {
-            state.started = true;
-            resetParticles();
-          }
+        if (state.inView && state.started) {
           startLoop();
-        } else {
+        } else if (!state.inView) {
           stopLoop();
         }
       });
-    }, { threshold: 0.15 });
+    }, { threshold: 0.02 });
     io.observe(section);
   } else {
     state.inView = true;
-    state.started = true;
-    startLoop();
   }
 })();

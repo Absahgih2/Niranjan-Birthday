@@ -488,13 +488,19 @@
         video.playsInline = true;
         video.preload = "auto";
         video.setAttribute("aria-label", item.caption);
+        video.addEventListener("play", bgmPauseForVideo);
+        video.addEventListener("playing", bgmPauseForVideo);
+        video.addEventListener("pause", bgmResumeIfWanted);
+        video.addEventListener("ended", bgmResumeIfWanted);
         stage.appendChild(video);
+        bgmPauseForVideo();
       } else {
         const img = document.createElement("img");
         img.src = item.src;
         img.alt = item.alt;
         img.decoding = "async";
         stage.appendChild(img);
+        bgmResumeIfWanted();
       }
 
       if (captionEl) captionEl.textContent = item.caption;
@@ -514,6 +520,7 @@
       clearStage();
       box.hidden = true;
       document.body.style.overflow = "";
+      bgmResumeIfWanted();
       if (lastTrigger && typeof lastTrigger.focus === "function" && document.body.contains(lastTrigger)) {
         lastTrigger.focus();
       }
@@ -881,9 +888,100 @@
         setTimeout(() => {
           target.setAttribute("tabindex", "-1");
           target.focus({ preventScroll: true });
-        }, prefersReduced() ? 0 : 650);
+        }, prefersReduced ? 0 : 650);
       });
     });
+  }
+
+  /* ============================================================
+     13.5 BACKGROUND BIRTHDAY MUSIC
+     ============================================================ */
+  const BGM = {
+    el: null,
+    userWantsMusic: false,
+    videoIsPlaying: false,
+    started: false
+  };
+
+  function initBGM() {
+    BGM.el = $("#bgm");
+    const btn = $("#bgmToggle");
+    if (!BGM.el || !btn) return;
+
+    BGM.el.volume = 0.4;
+
+    function syncToggle() {
+      const icon = $("#bgmIcon");
+      const label = $("#bgmLabel");
+      const playing = !BGM.el.paused;
+      btn.classList.toggle("is-playing", playing);
+      btn.setAttribute("aria-pressed", String(playing));
+      if (icon) icon.textContent = playing ? "♫" : "♪";
+      if (label) label.textContent = playing ? "Playing" : "Music";
+    }
+
+    function tryStart() {
+      if (BGM.videoIsPlaying) return;
+      const p = BGM.el.play();
+      if (p && p.then) {
+        p.then(() => {
+          BGM.userWantsMusic = true;
+          BGM.started = true;
+          syncToggle();
+        }).catch(() => {});
+      } else {
+        BGM.userWantsMusic = true;
+        BGM.started = true;
+        syncToggle();
+      }
+    }
+
+    tryStart();
+
+    // Autoplay policies pause audio until first user gesture; start smoothly on first tap/key
+    const kick = (e) => {
+      if (e.target && e.target.closest && e.target.closest("#bgmToggle")) return;
+      if (!BGM.started && !BGM.videoIsPlaying) tryStart();
+      if (BGM.started) {
+        document.removeEventListener("pointerdown", kick);
+        document.removeEventListener("keydown", kick);
+      }
+    };
+    document.addEventListener("pointerdown", kick, { passive: true });
+    document.addEventListener("keydown", kick, { passive: true });
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (BGM.el.paused) {
+        BGM.userWantsMusic = true;
+        BGM.started = true;
+        if (!BGM.videoIsPlaying) {
+          BGM.el.play().then(syncToggle).catch(() => {});
+        } else {
+          syncToggle();
+        }
+      } else {
+        BGM.userWantsMusic = false;
+        BGM.started = true;
+        BGM.el.pause();
+        syncToggle();
+      }
+    });
+
+    BGM.el.addEventListener("play", syncToggle);
+    BGM.el.addEventListener("pause", syncToggle);
+  }
+
+  function bgmPauseForVideo() {
+    BGM.videoIsPlaying = true;
+    if (BGM.el && !BGM.el.paused) BGM.el.pause();
+  }
+
+  function bgmResumeIfWanted() {
+    BGM.videoIsPlaying = false;
+    if (BGM.el && BGM.userWantsMusic && BGM.el.paused) {
+      BGM.el.play().catch(() => {});
+    }
   }
 
   /* ============================================================
@@ -932,6 +1030,7 @@
     initFooterAge();
     initHeroCta();
     initBirthdayGreeting();
+    initBGM();
     // reveal must run AFTER dynamic content is injected
     initReveal();
     initActiveNav();

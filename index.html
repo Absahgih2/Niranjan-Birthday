@@ -311,9 +311,9 @@
 
         <div class="drone-card reveal">
           <div class="ascii-card__toolbar">
-            <span class="ascii-card__hint" id="dronePhaseLabel" role="status" aria-live="polite">Drone Show · Space pause · R restart</span>
+            <span class="ascii-card__hint" id="dronePhaseLabel" role="status" aria-live="polite">Ready · Click below to start your drone show</span>
             <div class="ascii-card__actions">
-              <button type="button" class="ascii-btn" id="dronePlayBtn" aria-pressed="false">⏸ Pause</button>
+              <button type="button" class="ascii-btn" id="dronePlayBtn" aria-pressed="false" hidden>⏸ Pause</button>
               <button type="button" class="ascii-btn" id="droneRestartBtn">↻ Restart</button>
               <button type="button" class="ascii-btn" id="droneFireworkBtn">🎆 Firework</button>
               <button type="button" class="ascii-btn" id="droneThemeBtn" aria-pressed="false">🌟 Birthday Gold</button>
@@ -322,6 +322,11 @@
 
           <div class="drone-card__canvas-wrap">
             <canvas id="droneCanvas" class="drone-card__canvas" role="img" aria-label="Animated night-sky drone show forming a 3D sphere and morphing into Niranjan's stippled portrait."></canvas>
+            <div class="drone-card__overlay" id="droneStartOverlay">
+              <button type="button" class="btn btn--primary btn--big drone-start-btn" id="droneStartBtn">
+                <span class="btn__icon" aria-hidden="true">🚀</span> Click to Start Your Drone Show
+              </button>
+            </div>
           </div>
 
           <p class="ascii-card__caption">
@@ -427,6 +432,15 @@
       </footer>
     </div>
   </div>
+
+  <!-- ========== BACKGROUND BIRTHDAY MUSIC ========== -->
+  <audio id="bgm" loop preload="auto">
+    <source src="assets/audio/bgm.wav" type="audio/wav" />
+  </audio>
+  <button type="button" class="bgm-toggle" id="bgmToggle" aria-pressed="false" aria-label="Toggle birthday music">
+    <span class="bgm-toggle__icon" id="bgmIcon" aria-hidden="true">♪</span>
+    <span class="bgm-toggle__label" id="bgmLabel">Music</span>
+  </button>
 
   <!-- ========== CHATBOT WIDGET ========== -->
   <div class="chatbot" id="chatbot">
