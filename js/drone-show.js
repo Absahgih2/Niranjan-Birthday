@@ -28,7 +28,6 @@
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const COUNT = DATA.count;
   const PTS = DATA.pts;
   const PORTRAIT_ASPECT = DATA.aspect || 1.3;
@@ -92,13 +91,14 @@
     return 1 - Math.pow(1 - t, 3);
   }
 
-  /** Create a small radial glow sprite once for fast hardware-blitted LEDs. */
-  function makeGlowSprite(coreHex, haloRgba) {
+  /** Create a small radial glow sprite at baked alpha for fast zero-state-change blitting. */
+  function makeGlowSprite(coreHex, haloRgba, bakedAlpha) {
     const size = 24;
     const c = document.createElement("canvas");
     c.width = size;
     c.height = size;
     const g = c.getContext("2d");
+    g.globalAlpha = bakedAlpha;
     const half = size / 2;
     const grad = g.createRadialGradient(half, half, 0, half, half, half);
     grad.addColorStop(0, "#ffffff");
@@ -111,20 +111,19 @@
   }
 
   function buildSprites() {
-    if (state.theme === "gold") {
-      sprites = [
-        makeGlowSprite("#ffe45c", "rgba(255, 215, 0, 0.36)"),
-        makeGlowSprite("#ffb347", "rgba(255, 140, 66, 0.34)"),
-        makeGlowSprite("#ff85b3", "rgba(255, 107, 157, 0.30)")
-      ];
-    } else {
-      // Matches the reference video's cool violet/lavender/sky-blue drone palette
-      sprites = [
-        makeGlowSprite("#e3c6ff", "rgba(182, 140, 255, 0.36)"),
-        makeGlowSprite("#b8d4ff", "rgba(116, 172, 255, 0.34)"),
-        makeGlowSprite("#f5b8f0", "rgba(232, 130, 224, 0.30)")
-      ];
-    }
+    const levels = [0.35, 0.68, 1.0];
+    const palette = state.theme === "gold"
+      ? [
+          ["#ffe45c", "rgba(255, 215, 0, 0.36)"],
+          ["#ffb347", "rgba(255, 140, 66, 0.34)"],
+          ["#ff85b3", "rgba(255, 107, 157, 0.30)"]
+        ]
+      : [
+          ["#e3c6ff", "rgba(182, 140, 255, 0.36)"],
+          ["#b8d4ff", "rgba(116, 172, 255, 0.34)"],
+          ["#f5b8f0", "rgba(232, 130, 224, 0.30)"]
+        ];
+    sprites = palette.map((pair) => levels.map((a) => makeGlowSprite(pair[0], pair[1], a)));
   }
 
   /** Precompute launch positions, Fibonacci 3D sphere points, and portrait targets. */
@@ -179,7 +178,7 @@
       vx[i] = 0;
       vy[i] = 0;
     }
-    state.elapsed = prefersReduced ? T_MORPH + 0.5 : 0;
+    state.elapsed = 0;
     state.fireworks = [];
     state.fireworkTimer = 1.4;
     updatePhaseText();
@@ -277,7 +276,7 @@
   }
 
   function stepFireworks(dt) {
-    if (state.elapsed >= T_ASCENT && !prefersReduced) {
+    if (state.elapsed >= T_ASCENT) {
       state.fireworkTimer -= dt;
       if (state.fireworkTimer <= 0) {
         spawnFirework();
@@ -325,11 +324,9 @@
       for (let i = 0; i < 65; i++) {
         const sxPos = ((i * 197 + 31) % 997) / 997 * w;
         const syPos = ((i * 313 + 73) % 991) / 991 * h;
-        const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(nowSec * 1.4 + i));
-        ctx.globalAlpha = tw;
-        ctx.drawImage(sprites[i % sprites.length], sxPos - 4, syPos - 4, 8, 8);
+        const twIdx = Math.min(2, Math.floor((0.25 + 0.55 * (0.5 + 0.5 * Math.sin(nowSec * 1.4 + i))) * 3));
+        ctx.drawImage(sprites[i % sprites.length][twIdx], sxPos - 4, syPos - 4, 8, 8);
       }
-      ctx.globalAlpha = 1;
       return;
     }
 
@@ -350,6 +347,7 @@
         ctx.fill();
       }
     }
+    ctx.globalAlpha = 1;
 
     // Compute portrait placement centered cleanly inside stage
     const pPadY = h * 0.07;
@@ -378,8 +376,9 @@
     const cursorR = Math.max(70, Math.min(w, h) * 0.16);
 
     const baseDot = clamp(Math.min(w, h) * 0.0052, 2.2, 3.8);
-    const spring = prefersReduced ? 1 : clamp(dt * 5.8, 0.04, 0.24);
-    const damping = 0.82;
+    // Keep spring responsive even at lower mobile FPS without exploding
+    const spring = clamp(dt * 6.5, 0.05, 0.42);
+    const damping = dt > 0.04 ? 0.72 : 0.82;
 
     for (let i = 0; i < COUNT; i++) {
       // Target calculation per choreography phase
@@ -435,7 +434,7 @@
         targetY = lerp(burstY, finalY, m);
 
         // Gentle hover shimmer once locked in portrait
-        if (m >= 0.99 && !prefersReduced) {
+        if (m >= 0.99) {
           targetX += Math.sin(t * 1.8 + seed[i]) * 0.65;
           targetY += Math.cos(t * 1.5 + seed[i] * 1.3) * 0.65;
         }
@@ -444,7 +443,7 @@
       }
 
       // Mouse/touch cursor magnetic breeze
-      if (state.pointerActive && !prefersReduced) {
+      if (state.pointerActive) {
         const dx = targetX - cursorX;
         const dy = targetY - cursorY;
         const dist = Math.hypot(dx, dy);
@@ -457,12 +456,7 @@
         }
       }
 
-      if (prefersReduced || state.paused) {
-        if (prefersReduced) {
-          px[i] = targetX;
-          py[i] = targetY;
-        }
-      } else {
+      if (!state.paused) {
         vx[i] = (vx[i] + (targetX - px[i]) * spring) * damping;
         vy[i] = (vy[i] + (targetY - py[i]) * spring) * damping;
         px[i] += vx[i];
@@ -470,20 +464,19 @@
       }
 
       const dSize = baseDot * depthScale * 2.3;
-      const sprite = sprites[i % sprites.length];
-      ctx.globalAlpha = clamp(depthAlpha, 0.15, 1);
+      const alphaBucket = depthAlpha < 0.48 ? 0 : (depthAlpha < 0.78 ? 1 : 2);
+      const sprite = sprites[i % sprites.length][alphaBucket];
       ctx.drawImage(sprite, px[i] - dSize * 0.5, py[i] - dSize * 0.5, dSize, dSize);
     }
-
-    ctx.globalAlpha = 1;
   }
 
   function tick(ts) {
-    if (!state.started || !state.inView || state.paused || prefersReduced) {
+    if (!state.started || !state.inView || state.paused) {
       state.rafId = 0;
       return;
     }
-    const dt = state.lastTs ? Math.min(0.05, (ts - state.lastTs) / 1000) : 0.016;
+    // Track true wall-clock elapsed time (up to 0.25s tab-switch guard) so low-FPS devices stay on tempo
+    const dt = state.lastTs ? Math.min(0.25, (ts - state.lastTs) / 1000) : 0.016;
     state.lastTs = ts;
     state.elapsed += dt;
     drawFrame(dt);
@@ -491,10 +484,6 @@
   }
 
   function startLoop() {
-    if (prefersReduced) {
-      drawFrame(0);
-      return;
-    }
     if (!state.rafId && state.started && state.inView && !state.paused) {
       state.lastTs = performance.now();
       state.rafId = requestAnimationFrame(tick);
@@ -563,6 +552,7 @@
 
   canvas.addEventListener("pointerenter", (e) => updatePointer(e.clientX, e.clientY));
   canvas.addEventListener("pointermove", (e) => updatePointer(e.clientX, e.clientY));
+  canvas.addEventListener("pointerdown", (e) => updatePointer(e.clientX, e.clientY));
   canvas.addEventListener("pointerleave", () => { state.pointerActive = false; });
   canvas.addEventListener("click", (e) => {
     if (!state.started) return;
@@ -575,6 +565,11 @@
   });
 
   if (startBtn) startBtn.addEventListener("click", startOrRestartShow);
+  if (startOverlay) {
+    startOverlay.addEventListener("click", (e) => {
+      if (e.target === startOverlay) startOrRestartShow();
+    });
+  }
   if (playBtn) playBtn.addEventListener("click", togglePause);
   if (restartBtn) restartBtn.addEventListener("click", startOrRestartShow);
   if (themeBtn) themeBtn.addEventListener("click", toggleTheme);

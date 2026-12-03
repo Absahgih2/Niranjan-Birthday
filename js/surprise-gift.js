@@ -130,7 +130,7 @@
     state.cellH = cssH / ROWS;
     state.fontPx = Math.max(6, state.cellH * 0.94);
 
-    if (prefersReduced || !state.rafId) {
+    if (!state.rafId) {
       drawFrame(performance.now());
     }
   }
@@ -139,17 +139,19 @@
   function cellFillColor(cell, inf, shimmer) {
     const v = cell.vignette;
     if (state.mode === "sketch") {
-      // High-contrast gold/cream/coral gradient across the portrait silhouette
+      // Luminous gold/cream/coral portrait: keep skin & midtones bright while preserving dark sky separation
       const t = cell.row / ROWS;
       const baseR = 255;
-      const baseG = lerp(230, 140, t);
-      const baseB = lerp(120, 175, t);
+      const baseG = lerp(236, 168, t);
+      const baseB = lerp(142, 198, t);
       const density = 1 - cell.lum;
-      const alpha = clamp(density * 1.08 + 0.08, 0.08, 1) * (cell.isSky ? 0.35 : 1);
-      const r = Math.round(lerp(baseR, 255, inf * 0.7));
-      const g = Math.round(lerp(baseG, 248, inf * 0.7));
-      const b = Math.round(lerp(baseB, 224, inf * 0.7));
-      const a = clamp(alpha + inf * 0.32 + shimmer * 0.16, 0, 1);
+      const alpha = cell.isSky
+        ? clamp(0.14 + density * 0.16, 0.10, 0.30)
+        : clamp(0.68 + density * 0.32, 0.65, 1);
+      const r = Math.round(lerp(baseR, 255, inf * 0.75));
+      const g = Math.round(lerp(baseG, 250, inf * 0.75));
+      const b = Math.round(lerp(baseB, 224, inf * 0.75));
+      const a = clamp(alpha + inf * 0.25 + shimmer * 0.15, 0, 1);
       return "rgba(" + r + "," + g + "," + b + "," + a.toFixed(3) + ")";
     }
 
@@ -188,30 +190,30 @@
     // Smooth cursor tracking; gentle ambient face glow when pointer is outside
     const targetX = state.pointerActive ? state.mx : 0.48;
     const targetY = state.pointerActive ? state.my : 0.34;
-    const targetGlow = state.pointerActive ? 1 : 0.28;
-    state.lx = lerp(state.lx, targetX, prefersReduced ? 1 : 0.14);
-    state.ly = lerp(state.ly, targetY, prefersReduced ? 1 : 0.14);
-    state.glow = lerp(state.glow, targetGlow, prefersReduced ? 1 : 0.1);
-    state.pushGlow = lerp(state.pushGlow, state.pointerActive ? 1 : 0, prefersReduced ? 1 : 0.1);
+    const targetGlow = state.pointerActive ? 1 : 0.45;
+    state.lx = lerp(state.lx, targetX, 0.14);
+    state.ly = lerp(state.ly, targetY, 0.14);
+    state.glow = lerp(state.glow, targetGlow, 0.1);
+    state.pushGlow = lerp(state.pushGlow, state.pointerActive ? 1 : 0, 0.1);
 
     const cx = state.lx * w;
     const cy = state.ly * h;
-    const radius = Math.max(105, w * 0.26);
+    const radius = Math.max(115, w * 0.28);
 
     // Subtle radial aura underneath ASCII characters (gentle so facial contrast stays crisp)
-    if (state.glow > 0.02 && !prefersReduced) {
+    if (state.glow > 0.02) {
       const aura = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 1.15);
-      aura.addColorStop(0, "rgba(255, 215, 0, " + (0.12 * state.glow).toFixed(3) + ")");
-      aura.addColorStop(0.5, "rgba(255, 107, 157, " + (0.06 * state.glow).toFixed(3) + ")");
+      aura.addColorStop(0, "rgba(255, 215, 0, " + (0.16 * state.glow).toFixed(3) + ")");
+      aura.addColorStop(0.5, "rgba(255, 107, 157, " + (0.07 * state.glow).toFixed(3) + ")");
       aura.addColorStop(1, "rgba(255, 215, 0, 0)");
       ctx.fillStyle = aura;
       ctx.fillRect(0, 0, w, h);
     }
 
-    // Active click/unwrap wave pulse
+    // Active click/touch/unwrap wave pulse
     let pulseAge = -1;
     let pulseRadius = 0;
-    if (state.pulse && !prefersReduced) {
+    if (state.pulse) {
       pulseAge = (now - state.pulse.start) / 900;
       if (pulseAge >= 1) {
         state.pulse = null;
@@ -221,7 +223,7 @@
     }
 
     // Unwrap / mode-switch reveal sweep
-    const sweepAge = state.sweepStart && !prefersReduced ? Math.min(1, (now - state.sweepStart) / 850) : 1;
+    const sweepAge = state.sweepStart ? Math.min(1, (now - state.sweepStart) / 900) : 1;
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -232,7 +234,7 @@
     const ch = state.cellH;
     const isSketch = state.mode === "sketch";
     // Keep cursor displacement gentle so eyes, nose, and smile never distort on hover
-    const maxPush = prefersReduced ? 0 : Math.min(2.4, cw * 0.35);
+    const maxPush = Math.min(2.4, cw * 0.35);
 
     for (let i = 0; i < cells.length; i++) {
       const cell = cells[i];
@@ -256,7 +258,7 @@
       let inf = 0;
       let shimmer = 0;
 
-      if (state.glow > 0.01 && !prefersReduced) {
+      if (state.glow > 0.01) {
         const vx = bx - cx;
         const vy = by - cy;
         const dist = Math.hypot(vx, vy);
@@ -280,7 +282,7 @@
         }
       }
 
-      if (state.pulse && !prefersReduced) {
+      if (state.pulse) {
         const px = state.pulse.x * w;
         const py = state.pulse.y * h;
         const pd = Math.hypot(bx - px, by - py);
@@ -301,7 +303,7 @@
       }
 
       ctx.fillStyle = cellFillColor(cell, inf, shimmer);
-      if (inf > 0.25 && !prefersReduced) {
+      if (inf > 0.25) {
         ctx.save();
         const scale = 1 + inf * 0.14;
         ctx.translate(bx + dx, by + dy);
@@ -325,7 +327,7 @@
   }
 
   function tick(now) {
-    if (!state.unwrapped || !state.inView || prefersReduced) {
+    if (!state.unwrapped || !state.inView) {
       state.rafId = 0;
       return;
     }
@@ -334,10 +336,6 @@
   }
 
   function startLoop() {
-    if (prefersReduced) {
-      drawFrame(performance.now());
-      return;
-    }
     if (!state.rafId && state.unwrapped && state.inView) {
       state.rafId = requestAnimationFrame(tick);
     }
@@ -350,18 +348,29 @@
     }
   }
 
-  function updatePointer(clientX, clientY) {
+  function updatePointer(clientX, clientY, withPulse) {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    state.mx = clamp((clientX - rect.left) / rect.width, 0, 1);
-    state.my = clamp((clientY - rect.top) / rect.height, 0, 1);
+    const nx = clamp((clientX - rect.left) / rect.width, 0, 1);
+    const ny = clamp((clientY - rect.top) / rect.height, 0, 1);
+    state.mx = nx;
+    state.my = ny;
     state.pointerActive = true;
+    if (withPulse) {
+      state.pulse = { x: nx, y: ny, start: performance.now() };
+    }
     startLoop();
   }
 
-  // Pointer & mouse tracking across the ASCII frame
-  canvas.addEventListener("pointerenter", (e) => updatePointer(e.clientX, e.clientY));
-  canvas.addEventListener("pointermove", (e) => updatePointer(e.clientX, e.clientY));
+  let lastPulseTs = 0;
+
+  // Pointer, mouse & touch tracking across the ASCII frame
+  canvas.addEventListener("pointerenter", (e) => updatePointer(e.clientX, e.clientY, false));
+  canvas.addEventListener("pointermove", (e) => updatePointer(e.clientX, e.clientY, false));
+  canvas.addEventListener("pointerdown", (e) => {
+    lastPulseTs = performance.now();
+    updatePointer(e.clientX, e.clientY, true);
+  });
   canvas.addEventListener("pointerleave", () => {
     state.pointerActive = false;
     if (card) {
@@ -370,14 +379,9 @@
     }
   });
   canvas.addEventListener("click", (e) => {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    state.pulse = {
-      x: clamp((e.clientX - rect.left) / rect.width, 0, 1),
-      y: clamp((e.clientY - rect.top) / rect.height, 0, 1),
-      start: performance.now()
-    };
-    startLoop();
+    if (performance.now() - lastPulseTs > 300) {
+      updatePointer(e.clientX, e.clientY, true);
+    }
   });
 
   /** Unwrap gift box and reveal the mouse-tracking ASCII portrait underneath. */
@@ -397,14 +401,15 @@
       window.BirthdayScene.celebrate();
     }
 
-    const delay = prefersReduced ? 0 : 480;
+    const delay = prefersReduced ? 120 : 480;
     setTimeout(() => {
       state.unwrapped = true;
+      state.inView = true;
       if (giftStage) giftStage.hidden = true;
       reveal.hidden = false;
       boxBtn.setAttribute("aria-expanded", "true");
       if (statusEl) {
-        statusEl.textContent = "Surprise unwrapped! Move your mouse over the ASCII portrait of " + (CFG.name || "him") + ".";
+        statusEl.textContent = "Surprise unwrapped! Move your mouse or touch the ASCII portrait of " + (CFG.name || "him") + ".";
       }
 
       state.sweepStart = performance.now();
@@ -436,16 +441,13 @@
   function toggleMode() {
     state.mode = state.mode === "sketch" ? "color" : "sketch";
     state.sweepStart = performance.now();
+    state.pulse = { x: 0.5, y: 0.45, start: performance.now() };
     if (modeBtn) {
       const isColor = state.mode === "color";
       modeBtn.setAttribute("aria-pressed", String(isColor));
       modeBtn.textContent = isColor ? "🌟 Gold Sketch" : "🎨 Color Glow";
     }
-    if (prefersReduced) {
-      drawFrame(performance.now());
-    } else {
-      startLoop();
-    }
+    startLoop();
   }
 
   function copyAscii() {
